@@ -394,9 +394,8 @@
 
 <div id="petals"></div>
 <button id="musicBtn" type="button" aria-label="Musik">♪</button>
-<audio id="bgm" loop preload="none">
-  <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Prelude%20in%20C%20-%20BWV%20846.mp3" type="audio/mpeg">
-</audio>
+<div id="ytWrap" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;bottom:0;right:0"><div id="ytPlayer"></div></div>
+<script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
   // Countdown ke 17 Januari 2027 09.00 WIB
@@ -443,13 +442,27 @@
   }
 
   // Music toggle (mulai setelah tombol Buka Undangan diklik)
-  var bgm = document.getElementById('bgm');
   var mBtn = document.getElementById('musicBtn');
   var playing = false;
+  var ytPlayer = null, ytReady = false, ytWantPlay = false;
+  window.onYouTubeIframeAPIReady = function(){
+    ytPlayer = new YT.Player('ytPlayer', {
+      height: '1', width: '1', videoId: 'YwA3BJ8RYZA',
+      playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: 'YwA3BJ8RYZA', playsinline: 1, rel: 0 },
+      events: { onReady: function(){ ytReady = true; if(ytWantPlay){ ytPlayer.playVideo(); } } }
+    });
+  };
   function setMusic(on){
     playing = on;
-    if(on){ bgm.play().catch(function(){}); mBtn.classList.add('spin'); mBtn.textContent='♫'; }
-    else{ bgm.pause(); mBtn.classList.remove('spin'); mBtn.textContent='♪'; }
+    if(on){
+      ytWantPlay = true;
+      if(ytReady && ytPlayer) ytPlayer.playVideo();
+      mBtn.classList.add('spin'); mBtn.textContent='♫';
+    } else {
+      ytWantPlay = false;
+      if(ytReady && ytPlayer) ytPlayer.pauseVideo();
+      mBtn.classList.remove('spin'); mBtn.textContent='♪';
+    }
   }
   mBtn.addEventListener('click',function(){ setMusic(!playing); });
   document.getElementById('openBtn').addEventListener('click',function(){ setMusic(true); });
