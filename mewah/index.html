@@ -350,8 +350,6 @@
         <div class="pill" data-val="Tidak Hadir">✕ Tidak Hadir</div>
         <div class="pill" data-val="Masih Ragu">? Ragu</div>
       </div>
-      <label for="f-wa">Nomor WhatsApp <span style="font-weight:400">(boleh kosong)</span></label>
-      <input id="f-wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx — biar mempelai bisa balas doa Anda">
       <label for="f-ucapan">Doa &amp; Ucapan</label>
       <textarea id="f-ucapan" rows="3" placeholder="Tulis doa terbaik untuk kedua mempelai…"></textarea>
       <button class="btn" type="submit">Kirim Konfirmasi</button>
@@ -571,13 +569,12 @@
     if(!selPill){ alert('Pilih dulu: Hadir, Tidak Hadir, atau Ragu'); return; }
     var hadir = selPill.getAttribute('data-val');
     var ucapan = document.getElementById('f-ucapan').value.trim();
-    var wa = document.getElementById('f-wa').value.trim();
     var btn = ev.target.querySelector('button[type=submit]');
     btn.disabled = true; btn.textContent = 'Mengirim…';
     fetch('/api/rsvp', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ nama: nama, hadir: hadir, ucapan: ucapan, wa: wa })
+      body: JSON.stringify({ nama: nama, hadir: hadir, ucapan: ucapan })
     }).then(function(r){ return r.json(); }).then(function(res){
       btn.disabled = false; btn.textContent = 'Kirim Konfirmasi';
       if(res && res.ok){
