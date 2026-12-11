@@ -448,20 +448,20 @@
   window.onYouTubeIframeAPIReady = function(){
     ytPlayer = new YT.Player('ytPlayer', {
       height: '1', width: '1', videoId: 'YwA3BJ8RYZA',
-      playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: 'YwA3BJ8RYZA', playsinline: 1, rel: 0, start: 0 },
+      playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: 'YwA3BJ8RYZA', playsinline: 1, rel: 0, start: 20 },
       events: { onReady: function(){
         ytReady = true;
         // Buffer dari detik pertama selagi sampul belum dibuka, biar langsung bunyi
         try {
           ytPlayer.mute();
-          ytPlayer.seekTo(0, true);
+          ytPlayer.seekTo(20, true);
           ytPlayer.playVideo();
           setTimeout(function(){
-            if(!ytWantPlay){ ytPlayer.pauseVideo(); ytPlayer.seekTo(0, true); }
+            if(!ytWantPlay){ ytPlayer.pauseVideo(); ytPlayer.seekTo(20, true); }
             ytPlayer.unMute();
           }, 2500);
         } catch(e) {}
-        if(ytWantPlay){ ytPlayer.seekTo(0, true); ytPlayer.playVideo(); }
+        if(ytWantPlay){ ytPlayer.seekTo(20, true); ytPlayer.playVideo(); }
       } }
     });
   };
@@ -469,7 +469,7 @@
     playing = on;
     if(on){
       ytWantPlay = true;
-      if(ytReady && ytPlayer){ ytPlayer.unMute(); ytPlayer.seekTo(0, true); ytPlayer.playVideo(); }
+      if(ytReady && ytPlayer){ ytPlayer.unMute(); ytPlayer.seekTo(20, true); ytPlayer.playVideo(); }
       mBtn.classList.add('spin'); mBtn.textContent='♫';
     } else {
       ytWantPlay = false;
