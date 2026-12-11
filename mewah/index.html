@@ -223,7 +223,6 @@
     <div class="env-guest">
       <div class="env-label">Kepada Yth.</div>
       <div style="font-size:15px;font-weight:600">Bapak/Ibu/Saudara/i</div>
-      <div id="guestNameCover" class="env-guest-name script"></div>
     </div>
   </div>
   <div style="font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.38em;color:var(--ink-soft);margin-top:12px">MINGGU • 17 JANUARI 2027</div>
@@ -246,7 +245,6 @@
     <div class="rv d3" style="margin-top:22px">
       <div style="font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft)">Kepada Yth.</div>
       <div style="font-size:19px;font-weight:600;margin-top:4px">Bapak/Ibu/Saudara/i</div>
-      <div id="guestName" style="font-size:24px;font-weight:700;color:var(--maroon);margin-top:2px"></div>
     </div>
     <a class="btn rv d3" href="#isi" id="openBtn">Buka Undangan</a>
   </section>
@@ -381,8 +379,6 @@
   tick(); setInterval(tick,1000);
 
   // Nama tamu dari link (?to=Nama+Tamu)
-  var guest = new URLSearchParams(location.search).get('to');
-  if(guest){ document.getElementById('guestName').textContent = guest; document.getElementById('guestNameCover').textContent = guest; }
 
   // Reveal on scroll (konten tetap tampil walau JS/animasi gagal)
   var rvEls = document.querySelectorAll('.rv');
