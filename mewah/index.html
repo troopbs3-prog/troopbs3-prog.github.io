@@ -510,6 +510,8 @@
 
   // Versi aplikasi: bisa dipasang di layar HP
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  // Jangan tampilkan banner pasang aplikasi di bawah
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); });
 
   // Pilihan kehadiran (tombol)
   document.querySelectorAll('#hadirPills .pill').forEach(function(pl){
