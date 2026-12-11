@@ -213,6 +213,20 @@
     background:linear-gradient(165deg,#8E2434,var(--maroon) 50%,var(--maroon-dark));
     box-shadow:0 8px 18px rgba(94,20,32,.35);
   }
+  /* ---------- dinding ucapan ---------- */
+  .ucapan-wall{margin-top:26px;text-align:left}
+  .ucapan-title{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft);text-align:center;margin-bottom:14px}
+  #ucapanList{max-height:420px;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+  .ucapan-card{background:rgba(255,253,246,.92);border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 6px 16px rgba(120,90,20,.10)}
+  .ucapan-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ucapan-name{font-weight:700;font-size:16px;color:var(--ink)}
+  .badge{font-family:'Jost',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+  .badge.hadir{background:var(--maroon);color:#FFF6DE}
+  .badge.tidak{background:#E8E0D2;color:#7A6A55}
+  .badge.ragu{background:transparent;border:1px solid #B8860B;color:#8A6508}
+  .ucapan-time{margin-left:auto;font-size:11px;color:var(--ink-soft)}
+  .ucapan-text{margin-top:6px;font-size:15px;line-height:1.55;color:var(--ink)}
+  .ucapan-empty{text-align:center;color:var(--ink-soft);font-style:italic;padding:18px 10px}
 </style>
 </head>
 <body class="locked">
@@ -324,6 +338,10 @@
       <button class="btn" type="submit">Kirim Konfirmasi</button>
       <div class="rsvp-ok" id="rsvpOk">Terima kasih, konfirmasi Anda telah kami terima. 🙏</div>
     </form>
+    <div class="ucapan-wall rv d3">
+      <div class="ucapan-title">Ucapan &amp; Doa dari Tamu</div>
+      <div id="ucapanList"><div class="ucapan-empty">Memuat ucapan…</div></div>
+    </div>
   </section>
 
 <!-- ===== AMPLOP ===== -->
@@ -438,7 +456,43 @@
     });
   });
 
-  // RSVP kirim ke WhatsApp mempelai
+  // Dinding ucapan + RSVP tersimpan
+  var ucapanList = document.getElementById('ucapanList');
+  function badgeClass(h){ return h==='Hadir' ? 'hadir' : (h==='Tidak Hadir' ? 'tidak' : 'ragu'); }
+  function waktuSingkat(ts){
+    var d = new Date(ts), now = new Date();
+    var jam = ('0'+d.getHours()).slice(-2) + '.' + ('0'+d.getMinutes()).slice(-2);
+    if(d.toDateString() === now.toDateString()) return 'Hari ini ' + jam;
+    var bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    return d.getDate() + ' ' + bln[d.getMonth()] + ' ' + jam;
+  }
+  function buatKartu(item){
+    var card = document.createElement('div'); card.className = 'ucapan-card';
+    var head = document.createElement('div'); head.className = 'ucapan-head';
+    var nm = document.createElement('span'); nm.className = 'ucapan-name'; nm.textContent = item.nama;
+    var bd = document.createElement('span'); bd.className = 'badge ' + badgeClass(item.hadir); bd.textContent = item.hadir;
+    var tm = document.createElement('span'); tm.className = 'ucapan-time'; tm.textContent = waktuSingkat(item.ts);
+    head.appendChild(nm); head.appendChild(bd); head.appendChild(tm);
+    card.appendChild(head);
+    if(item.ucapan){
+      var tx = document.createElement('div'); tx.className = 'ucapan-text'; tx.textContent = item.ucapan;
+      card.appendChild(tx);
+    }
+    return card;
+  }
+  function tampilkanUcapan(items){
+    ucapanList.innerHTML = '';
+    if(!items.length){
+      var e = document.createElement('div'); e.className = 'ucapan-empty';
+      e.textContent = 'Jadilah yang pertama memberikan ucapan dan doa 🙏';
+      ucapanList.appendChild(e); return;
+    }
+    items.forEach(function(it){ ucapanList.appendChild(buatKartu(it)); });
+  }
+  fetch('/api/rsvp').then(function(r){ return r.json(); }).then(tampilkanUcapan).catch(function(){
+    ucapanList.innerHTML = '<div class="ucapan-empty">Ucapan belum bisa dimuat.</div>';
+  });
+
   document.getElementById('rsvpForm').addEventListener('submit',function(ev){
     ev.preventDefault();
     var nama = document.getElementById('f-nama').value.trim();
@@ -446,9 +500,29 @@
     if(!selPill){ alert('Pilih dulu: Hadir, Tidak Hadir, atau Ragu'); return; }
     var hadir = selPill.getAttribute('data-val');
     var ucapan = document.getElementById('f-ucapan').value.trim();
-    var msg = 'Assalamualaikum, saya ' + nama + '.' + '\n' + 'Konfirmasi kehadiran: ' + hadir + (ucapan ? '\n' + 'Ucapan: ' + ucapan : '') + '\n' + '\n' + 'Untuk pernikahan Rohibin & Fidya, 17 Januari 2027.';
-    document.getElementById('rsvpOk').style.display = 'block';
-    window.open('https://wa.me/6282248365493?text=' + encodeURIComponent(msg), '_blank');
+    var btn = ev.target.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Mengirim…';
+    fetch('/api/rsvp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ nama: nama, hadir: hadir, ucapan: ucapan })
+    }).then(function(r){ return r.json(); }).then(function(res){
+      btn.disabled = false; btn.textContent = 'Kirim Konfirmasi';
+      if(res && res.ok){
+        document.getElementById('rsvpOk').style.display = 'block';
+        var kosong = ucapanList.querySelector('.ucapan-empty');
+        if(kosong) kosong.remove();
+        ucapanList.insertBefore(buatKartu(res.item), ucapanList.firstChild);
+        ucapanList.scrollTop = 0;
+        ev.target.reset();
+        document.querySelectorAll('#hadirPills .pill').forEach(function(x){ x.classList.remove('sel'); });
+      } else {
+        alert('Gagal mengirim, coba lagi ya.');
+      }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'Kirim Konfirmasi';
+      alert('Jaringan bermasalah, coba lagi ya.');
+    });
   });
 
   // Salin nomor (amplop digital)
