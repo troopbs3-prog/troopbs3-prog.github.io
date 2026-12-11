@@ -494,12 +494,6 @@
   mBtn.addEventListener('click',function(){ setMusic(!playing); });
   document.getElementById('openBtn').addEventListener('click',function(){ setMusic(true); });
   document.getElementById('openCover').addEventListener('click',function(){
-    // Layar penuh: bar atas langsung hilang pas undangan dibuka
-    try {
-      var el = document.documentElement;
-      if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
-      else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    } catch(e) {}
     var ov = document.getElementById('coverOverlay');
     ov.classList.add('open');
     document.body.classList.remove('locked');
