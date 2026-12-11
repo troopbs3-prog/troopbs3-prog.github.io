@@ -141,8 +141,8 @@
   footer{padding:26px;text-align:center;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#B49B5E;background:var(--cream)}
 
   /* ---------- reveal animation ---------- */
-  .js .rv{opacity:0;transform:translateY(34px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
-  .js .rv.on{opacity:1;transform:none}
+  .rv.pre{opacity:0;transform:translateY(34px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+  .rv.pre.on{opacity:1;transform:none}
   .rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}
 
   /* ---------- falling gold petals ---------- */
@@ -336,11 +336,16 @@
   var guest = new URLSearchParams(location.search).get('to');
   if(guest){ document.getElementById('guestName').textContent = guest; }
 
-  // Reveal on scroll
+  // Reveal on scroll (konten tetap tampil walau JS/animasi gagal)
+  var rvEls = document.querySelectorAll('.rv');
+  rvEls.forEach(function(el){
+    if(el.getBoundingClientRect().top > window.innerHeight * 0.92){ el.classList.add('pre'); }
+  });
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
-  },{threshold:.18});
-  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  },{threshold:.12});
+  rvEls.forEach(function(el){ if(el.classList.contains('pre')) io.observe(el); });
+  setTimeout(function(){ rvEls.forEach(function(el){ el.classList.add('on'); }); }, 3000);
 
   // Falling gold petals
   var holder = document.getElementById('petals');
@@ -374,13 +379,7 @@
     var nama = document.getElementById('f-nama').value.trim();
     var hadir = document.getElementById('f-hadir').value;
     var ucapan = document.getElementById('f-ucapan').value.trim();
-    var msg = 'Assalamualaikum, saya ' + nama + '.
-Konfirmasi kehadiran: ' + hadir +
-      (ucapan ? '
-Ucapan: ' + ucapan : '') +
-      '
-
-Untuk pernikahan Rohibin & Fidya, 17 Januari 2027.';
+    var msg = 'Assalamualaikum, saya ' + nama + '.' + '\n' + 'Konfirmasi kehadiran: ' + hadir + (ucapan ? '\n' + 'Ucapan: ' + ucapan : '') + '\n' + '\n' + 'Untuk pernikahan Rohibin & Fidya, 17 Januari 2027.';
     document.getElementById('rsvpOk').style.display = 'block';
     window.open('https://wa.me/6282248365493?text=' + encodeURIComponent(msg), '_blank');
   });
