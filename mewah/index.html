@@ -182,10 +182,15 @@
   #coverOverlay{
     position:fixed;inset:0;z-index:100;max-width:480px;margin:0 auto;
     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-    padding:110px 64px;
-    background:var(--cream2) url('bingkai-emas.webp') center/cover no-repeat;
+    padding:24px 14px;
+    background:radial-gradient(120% 90% at 50% 0%, #FFFDF6 0%, var(--cream) 55%, #F1E2C4 100%);
     transition:transform 1.1s cubic-bezier(.7,0,.2,1), opacity 1.1s ease;
   }
+  .envelope-wrap{position:relative;width:min(94vw,430px);filter:drop-shadow(0 22px 34px rgba(120,90,20,.35))}
+  .envelope-wrap img{width:100%;display:block;border-radius:6px}
+  .env-top{position:absolute;left:0;right:0;top:13%;padding:0 12%}
+  .env-names{font-size:clamp(36px,11vw,52px);line-height:1.1}
+  .env-bottom{position:absolute;left:0;right:0;bottom:11%;padding:0 12%}
   #coverOverlay.open{transform:translateY(-100%);opacity:.4;pointer-events:none}
   .pill-row{display:flex;gap:10px;margin-top:2px}
   .pill{
@@ -204,14 +209,18 @@
 </head>
 <body class="locked">
 <div id="coverOverlay">
-  <div class="label">Undangan Pernikahan</div>
-  <div class="names script">Rohibin<span class="amp">&amp;</span>Fidya</div>
-  <div class="orn"><span>❦</span></div>
-  <div class="date-big">MINGGU, 17 JANUARI 2027</div>
-  <div style="margin-top:34px">
-    <div style="font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft)">Kepada Yth.</div>
-    <div style="font-size:19px;font-weight:600;margin-top:4px">Bapak/Ibu/Saudara/i</div>
-    <div id="guestNameCover" style="font-size:26px;font-weight:700;color:var(--maroon);margin-top:2px"></div>
+  <div class="envelope-wrap">
+    <img src="amplop.webp" alt="Amplop Undangan">
+    <div class="env-top">
+      <div class="label">Undangan Pernikahan</div>
+      <div class="env-names script">Rohibin &amp; Fidya</div>
+      <div style="font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.32em;color:var(--ink-soft);margin-top:4px">17 . 01 . 2027</div>
+    </div>
+    <div class="env-bottom">
+      <div style="font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft)">Kepada Yth.</div>
+      <div style="font-size:18px;font-weight:600;margin-top:3px">Bapak/Ibu/Saudara/i</div>
+      <div id="guestNameCover" style="font-size:25px;font-weight:700;color:var(--maroon);margin-top:2px"></div>
+    </div>
   </div>
   <button class="btn" id="openCover" type="button">✉ Buka Undangan</button>
 </div>
