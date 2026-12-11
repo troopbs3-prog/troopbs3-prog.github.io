@@ -10,6 +10,13 @@
 <meta property="og:description" content="Minggu, 17 Januari 2027 — Ketuk untuk membuka undangan">
 <meta property="og:image" content="https://rohibin-fidya.agency-live.workers.dev/amplop.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFF8EC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rohibin &amp; Fidya">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -487,6 +494,12 @@
   mBtn.addEventListener('click',function(){ setMusic(!playing); });
   document.getElementById('openBtn').addEventListener('click',function(){ setMusic(true); });
   document.getElementById('openCover').addEventListener('click',function(){
+    // Layar penuh seperti aplikasi, bar browser hilang
+    try {
+      var el = document.documentElement;
+      if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
+      else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } catch(e) {}
     var ov = document.getElementById('coverOverlay');
     ov.classList.add('open');
     document.body.classList.remove('locked');
@@ -494,6 +507,9 @@
     setMusic(true);
     setTimeout(function(){ ov.style.display='none'; }, 1200);
   });
+
+  // Versi aplikasi: bisa dipasang di layar HP
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
 
   // Pilihan kehadiran (tombol)
   document.querySelectorAll('#hadirPills .pill').forEach(function(pl){
