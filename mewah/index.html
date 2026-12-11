@@ -498,6 +498,9 @@
     ov.classList.add('open');
     document.body.classList.remove('locked');
     window.scrollTo(0,0);
+    // Celah bar atas: geser dikit biar toolbar Chrome menyusut sendiri, tanpa tulisan layar penuh
+    setTimeout(function(){ window.scrollTo(0, 60); }, 350);
+    setTimeout(function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); }, 900);
     setMusic(true);
     setTimeout(function(){ ov.style.display='none'; }, 1200);
   });
